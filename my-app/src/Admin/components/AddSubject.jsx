@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import { ThemeContext } from "../../Student/context/ThemeContext"; // ✅ adjust if needed
 
 export default function AddSubjectForm({ 
   onAddSubject, 
@@ -8,6 +9,8 @@ export default function AddSubjectForm({
   error,
   setError
 }) {
+  const { theme } = useContext(ThemeContext); // "light" or "dark"
+
   const [formData, setFormData] = useState({
     name: initialData?.name || "",
     code: initialData?.code || ""
@@ -52,12 +55,14 @@ export default function AddSubjectForm({
     }
   };
 
+  const darkClass = theme === "dark" ? "bg-gray-800 text-gray-100 border-gray-600 placeholder-gray-400 focus:ring-blue-400" : "bg-gray-50 text-gray-900 border-gray-300 placeholder-gray-400 focus:ring-blue-400";
+
   return (
     <form
-      className="bg-white shadow-sm rounded-2xl p-6 max-w-md mx-auto space-y-6"
+      className={`shadow-sm rounded-2xl p-6 max-w-md mx-auto space-y-6 transition ${theme === "dark" ? "bg-gray-800 text-gray-100" : "bg-white text-gray-900"}`}
       onSubmit={handleSubmit}
     >
-      <h2 className="text-2xl font-semibold text-gray-900">{isEditMode ? "Update Subject" : "Add New Subject"}</h2>
+      <h2 className="text-2xl font-semibold">{isEditMode ? "Update Subject" : "Add New Subject"}</h2>
 
       {error && (
         <div className="p-3 bg-red-50 text-red-700 rounded-xl text-sm">{error}</div>
@@ -65,27 +70,27 @@ export default function AddSubjectForm({
 
       {/* Code */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Subject Code*</label>
+        <label className="block text-sm font-medium mb-1">Subject Code*</label>
         <input
           type="text"
           name="code"
           value={formData.code}
           onChange={handleChange}
           placeholder="Enter subject code"
-          className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent shadow-sm text-gray-900 placeholder-gray-400 transition"
+          className={`w-full px-4 py-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 transition ${darkClass}`}
         />
       </div>
 
       {/* Name */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Subject Name*</label>
+        <label className="block text-sm font-medium mb-1">Subject Name*</label>
         <input
           type="text"
           name="name"
           value={formData.name}
           onChange={handleChange}
           placeholder="Enter subject name"
-          className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent shadow-sm text-gray-900 placeholder-gray-400 transition"
+          className={`w-full px-4 py-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 transition ${darkClass}`}
         />
       </div>
 
@@ -95,7 +100,7 @@ export default function AddSubjectForm({
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-5 py-2 rounded-xl text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition"
+          className={`px-5 py-2 rounded-xl text-sm font-medium transition ${theme === "dark" ? "bg-gray-700 hover:bg-gray-600 text-gray-100" : "bg-gray-100 hover:bg-gray-200 text-gray-900"}`}
         >
           Cancel
         </button>

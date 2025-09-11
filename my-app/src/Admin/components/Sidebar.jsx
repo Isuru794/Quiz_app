@@ -1,136 +1,153 @@
-import React, { useContext, useState } from "react";
-import {
-  FiBriefcase,
-  FiBook,
-  FiLayers,
-  FiUsers,
-  FiMenu,
-  FiX,
-  FiHome,
-  FiLogOut,
-} from "react-icons/fi";
+import React, { useContext, useState, useMemo } from "react";
+import { FiBriefcase, FiBook, FiLayers, FiUsers, FiMenu, FiX, FiHome, FiLogOut } from "react-icons/fi";
 import NavItem from "./NavItem";
 import { useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/Auth";
+import { ThemeContext } from "../../Student/context/ThemeContext";
 
 export default function Sidebar({ adminName = "Admin User" }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useContext(AuthContext);
+  const { theme } = useContext(ThemeContext);
 
-  // Navigation items configuration
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const initials = useMemo(() => {
+    if (!adminName) return "A";
+    return adminName
+      .split(" ")
+      .filter(Boolean)
+      .map(n => n[0].toUpperCase())
+      .slice(0, 2)
+      .join("");
+  }, [adminName]);
+
   const navItems = [
-    { icon: <FiHome />, label: "Dashboard", path: "/admin", active: location.pathname === "/admin" },
-    { icon: <FiBook />, label: "Student Management", path: "/createst", active: location.pathname === "/createst" },
-    { icon: <FiUsers />, label: "Teacher Management", path: "/createte", active: location.pathname === "/createte" },
-    { icon: <FiBriefcase />, label: "Faculty Management", path: "/createfu", active: location.pathname === "/createfu" },
-    { icon: <FiLayers />, label: "Subject Management", path: "/createsu", active: location.pathname === "/createsu" },
+    { key: "dashboard", label: "Dashboard", to: "/admin", icon: <FiHome />, tone: "indigo" },
+    { key: "students", label: "Student Management", to: "/createst", icon: <FiBook />, tone: "sky" },
+    { key: "teachers", label: "Teacher Management", to: "/createte", icon: <FiUsers />, tone: "emerald" },
+    { key: "faculty", label: "Faculty Management", to: "/createfu", icon: <FiBriefcase />, tone: "violet" },
+    { key: "subjects", label: "Subject Management", to: "/createsu", icon: <FiLayers />, tone: "slate" },
+    { key: "logout", label: "Logout", icon: <FiLogOut />, tone: "rose", onClick: async () => {
+      setIsLoading(true);
+      try {
+        const token = localStorage.getItem("authToken");
+        if (token) await fetch("http://127.0.0.1:8000/api/logout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }});
+      } catch (err) {
+        console.error(err);
+      } finally {
+        localStorage.removeItem("authToken");
+        logout?.();
+        navigate("/loginpage");
+        setIsLoading(false);
+        setMobileOpen(false);
+      }
+    }},
   ];
 
-  const handleNavigation = (path) => {
-    navigate(path);
-    setIsMobileMenuOpen(false);
-  };
+  const sidebarBg = theme === "dark" 
+    ? "bg-gray-900 border-gray-700 text-white" 
+    : "bg-white border-gray-200 text-gray-900";
 
-  // 🔹 Logout function
-  const handleLogout = async () => {
-    setIsLoading(true);
-    try {
-      // Optionally, send logout request to server
-      const token = localStorage.getItem("authToken");
-      if (token) {
-        await fetch("http://127.0.0.1:8000/api/logout", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        });
-      }
+  const Brand = (
+    <div className="flex items-center gap-3">
+      <div className="h-10 w-10 rounded-2xl bg-indigo-500 flex items-center justify-center text-white font-bold">
+        JQ
+      </div>
+      {!collapsed && (
+        <div>
+          <h1 className="text-xl font-bold">JuizzQuiz</h1>
+          <p className={`text-xs ${theme === "dark" ? "text-gray-300" : "text-gray-500"}`}>Admin Portal</p>
+        </div>
+      )}
+    </div>
+  );
 
-      // Clear auth data
-      localStorage.removeItem("authToken");
-      logout(); // Clear user from context
+  const UserCard = (
+    <div className={`mt-auto pt-6 border-t ${theme === "dark" ? "border-gray-700" : "border-gray-200"} ${collapsed ? "px-0" : ""}`}>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">{initials}</div>
+        {!collapsed && (
+          <div>
+            <p className="font-medium truncate">{adminName}</p>
+            <p className={`text-xs ${theme === "dark" ? "text-gray-300" : "text-gray-500"}`}>Administrator</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
-      // Redirect to login page
-      navigate("/loginpage");
-      setIsMobileMenuOpen(false);
-    } catch (error) {
-      console.error("Logout failed:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const getInitials = (name) => {
-    if (!name) return "A";
-    return name
-      .split(" ")
-      .map((n) => n[0] || "")
-      .join("")
-      .toUpperCase();
-  };
-
-  const displayName = adminName;
-
-  return (
-    <>
-      {/* Mobile Menu Button */}
-      <div className="md:hidden fixed top-4 right-4 z-50">
-        <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="p-2 rounded-lg bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 transition-colors"
-          aria-label="Toggle menu"
-        >
-          {isMobileMenuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+  // Desktop Sidebar
+  const Desktop = (
+    <aside className={`hidden md:flex flex-col ${collapsed ? "w-20" : "w-64"} ${sidebarBg} sticky top-0 h-screen p-4 transition-all duration-300`}>
+      <div className="flex items-center justify-between mb-6">
+        {Brand}
+        <button className="hidden md:inline-flex p-2 rounded-xl hover:bg-gray-700 transition" onClick={() => setCollapsed(c => !c)}>
+          <FiMenu />
         </button>
       </div>
 
-      {/* Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 p-6 fixed top-0 left-0 h-screen z-40">
-        <div className="mb-10">
-          <h1 className="text-2xl font-bold text-indigo-700">JuizzQuiz</h1>
-          <p className="text-sm text-gray-500">Admin Portal</p>
+      <nav className="flex flex-col gap-1">
+        {navItems.map(item => (
+          <NavItem
+            key={item.key}
+            to={item.to}
+            icon={item.icon}
+            tone={item.tone}
+            collapsed={collapsed}
+            theme={theme}
+            onClick={item.onClick ? item.onClick : () => setMobileOpen(false)}
+          >
+            {item.label}
+          </NavItem>
+        ))}
+      </nav>
+
+      {UserCard}
+    </aside>
+  );
+
+  // Mobile Sidebar
+  const MobileToggle = (
+    <div className="md:hidden fixed top-4 right-4 z-50">
+      <button onClick={() => setMobileOpen(true)} className="p-2 rounded-xl bg-indigo-600 text-white shadow-lg active:scale-95 transition" aria-label="Open menu">
+        <FiMenu size={22} />
+      </button>
+    </div>
+  );
+
+  const Mobile = (
+    <div className={`md:hidden ${mobileOpen ? "block" : "hidden"}`}>
+      <div className="fixed inset-0 z-40 bg-black/50" onClick={() => setMobileOpen(false)} />
+      <div className={`fixed left-0 top-0 bottom-0 z-50 w-4/5 max-w-sm ${sidebarBg} shadow-2xl p-5 flex flex-col transform transition-transform duration-300 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex items-center justify-between mb-6">
+          {Brand}
+          <button onClick={() => setMobileOpen(false)} className="p-2 rounded-xl hover:bg-gray-700 transition">
+            <FiX size={22} />
+          </button>
         </div>
 
-        <nav className="flex flex-col gap-1 flex-grow">
-          {navItems.map((item) => (
-            <NavItem
-              key={item.path}
-              icon={item.icon}
-              active={item.active}
-              onClick={() => handleNavigation(item.path)}
-            >
+        <nav className="flex flex-col gap-1">
+          {navItems.map(item => (
+            <NavItem key={item.key} to={item.to} icon={item.icon} tone={item.tone} theme={theme} onClick={item.onClick ? item.onClick : () => setMobileOpen(false)}>
               {item.label}
             </NavItem>
           ))}
-
-          {/* Logout Button */}
-          <button
-            onClick={handleLogout}
-            disabled={isLoading}
-            className="flex items-center gap-3 px-4 py-3 text-left text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-auto"
-          >
-            <FiLogOut />
-            <span>{isLoading ? "Logging out..." : "Logout"}</span>
-          </button>
         </nav>
 
-        {/* Admin Info */}
-        <div className="mt-auto pt-6 border-t border-gray-200">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">
-              {getInitials(displayName)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-medium truncate">{displayName}</p>
-              <p className="text-xs text-gray-500">Administrator</p>
-            </div>
-          </div>
-        </div>
-      </aside>
+        {UserCard}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {Desktop}
+      {MobileToggle}
+      {Mobile}
     </>
   );
 }

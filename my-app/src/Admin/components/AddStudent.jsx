@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
 import { FaUserPlus, FaLock, FaPhone, FaEnvelope } from "react-icons/fa";
+import { ThemeContext } from "../../Student/context/ThemeContext";
 
 export default function AddStudentForm({ onAddStudent, onCancel, initialData, isEditMode }) {
+  const { theme } = useContext(ThemeContext);
+
   const [formData, setFormData] = useState({
     name: initialData?.name || "",
     email: initialData?.email || "",
@@ -11,6 +14,8 @@ export default function AddStudentForm({ onAddStudent, onCancel, initialData, is
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => { setErrors({}); }, [theme]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,66 +55,99 @@ export default function AddStudentForm({ onAddStudent, onCancel, initialData, is
   };
 
   return (
-    <form className="bg-white shadow-xl rounded-2xl p-6 max-w-md mx-auto space-y-5" onSubmit={handleSubmit}>
-      <h2 className="text-2xl font-semibold text-gray-900">{isEditMode ? "Update Student" : "Add New Student"}</h2>
+    <form
+      className={`shadow-xl rounded-2xl p-6 max-w-md mx-auto space-y-5 transition ${
+        theme === "dark" ? "bg-gray-800 text-gray-100" : "bg-white text-gray-900"
+      }`}
+      onSubmit={handleSubmit}
+    >
+      <h2 className="text-2xl font-semibold">
+        {isEditMode ? "Update Student" : "Add New Student"}
+      </h2>
 
       <div className="relative">
-        <FaUserPlus className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <FaUserPlus className={`absolute left-3 top-1/2 transform -translate-y-1/2 transition ${theme === "dark" ? "text-gray-400" : "text-gray-400"}`} />
         <input
           type="text"
           name="name"
           value={formData.name}
           onChange={handleChange}
           placeholder="Full Name"
-          className="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition"
+          className={`w-full pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 transition ${
+            theme === "dark"
+              ? "bg-gray-700 text-gray-100 border border-gray-600 focus:ring-blue-400"
+              : "bg-white text-gray-900 border border-gray-300 focus:ring-blue-400"
+          }`}
         />
         {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
       </div>
 
       <div className="relative">
-        <FaEnvelope className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <FaEnvelope className={`absolute left-3 top-1/2 transform -translate-y-1/2 transition ${theme === "dark" ? "text-gray-400" : "text-gray-400"}`} />
         <input
           type="email"
           name="email"
           value={formData.email}
           onChange={handleChange}
           placeholder="Email"
-          className="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition"
+          className={`w-full pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 transition ${
+            theme === "dark"
+              ? "bg-gray-700 text-gray-100 border border-gray-600 focus:ring-blue-400"
+              : "bg-white text-gray-900 border border-gray-300 focus:ring-blue-400"
+          }`}
         />
         {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
       </div>
 
       <div className="relative">
-        <FaLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <FaLock className={`absolute left-3 top-1/2 transform -translate-y-1/2 transition ${theme === "dark" ? "text-gray-400" : "text-gray-400"}`} />
         <input
           type="password"
           name="password"
           value={formData.password}
           onChange={handleChange}
           placeholder={isEditMode ? "Leave blank to keep current password" : "Password"}
-          className="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition"
+          className={`w-full pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 transition ${
+            theme === "dark"
+              ? "bg-gray-700 text-gray-100 border border-gray-600 focus:ring-blue-400"
+              : "bg-white text-gray-900 border border-gray-300 focus:ring-blue-400"
+          }`}
         />
         {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
       </div>
 
       <div className="relative">
-        <FaPhone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <FaPhone className={`absolute left-3 top-1/2 transform -translate-y-1/2 transition ${theme === "dark" ? "text-gray-400" : "text-gray-400"}`} />
         <input
           type="text"
           name="phone"
           value={formData.phone}
           onChange={handleChange}
           placeholder="Phone Number"
-          className="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none transition"
+          className={`w-full pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 transition ${
+            theme === "dark"
+              ? "bg-gray-700 text-gray-100 border border-gray-600 focus:ring-blue-400"
+              : "bg-white text-gray-900 border border-gray-300 focus:ring-blue-400"
+          }`}
         />
         {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
       </div>
 
       <div className="flex justify-end gap-3 pt-4">
-        <button type="button" onClick={onCancel} className="px-5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition">
+        <button
+          type="button"
+          onClick={onCancel}
+          className={`px-5 py-2 rounded-xl transition ${
+            theme === "dark" ? "bg-gray-700 hover:bg-gray-600 text-gray-100" : "bg-gray-100 hover:bg-gray-200 text-gray-900"
+          }`}
+        >
           Cancel
         </button>
-        <button type="submit" disabled={isSubmitting} className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white flex items-center justify-center gap-2 hover:from-blue-600 hover:to-blue-700 transition">
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white flex items-center justify-center gap-2 hover:from-blue-600 hover:to-blue-700 transition"
+        >
           {isSubmitting && <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-5 h-5"></span>}
           {isEditMode ? "Update" : "Add"}
         </button>
